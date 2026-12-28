@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Detección de lesiones periapicales</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f6f8;--card:#fff;--ink:#102332;--mut:#526775;--line:#d5dfe5;--ac:#0b6e8a;--warn:#fff3d6;--film:#07141f;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1b26;--card:#132634;--ink:#e6eff4;--mut:#9db2c0;--line:#27404f;--ac:#57c4de;--warn:#3a2f14;color-scheme:dark}}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 "Source Sans 3",system-ui,sans-serif}
+h1,h2,h3,b.n{font-family:Archivo,system-ui,sans-serif;line-height:1.15}
+a{color:var(--ac)}a:focus-visible,button:focus-visible{outline:3px solid #f2b134;outline-offset:2px}
+.w{max-width:1040px;margin:auto;padding:0 20px}
+header{background:var(--film);color:#e8f4fa;padding:20px 0 56px}
+nav{display:flex;gap:20px;flex-wrap:wrap;margin-bottom:44px}nav a{color:#a9cddd;text-decoration:none}
+.hero{display:grid;grid-template-columns:1.3fr 1fr;gap:40px;align-items:center}
+h1{font-size:clamp(1.6rem,3.6vw,2.5rem);font-stretch:80%;font-weight:800}
+.hero p{color:#a9cddd;margin-top:18px}
+figure{text-align:center}figure svg{width:100%;max-width:340px}
+figcaption{font-size:.85rem;color:#7f9dad}
+button{font:600 1rem "Source Sans 3",sans-serif;background:#57c4de;color:#07141f;border:0;border-radius:4px;padding:9px 18px;margin:8px;cursor:pointer}
+.off{display:none}
+section{padding:48px 0;border-bottom:1px solid var(--line)}h2{font-size:1.7rem;font-stretch:85%;margin-bottom:18px}h3{margin:26px 0 10px}
+.note{background:var(--warn);padding:16px 20px;border-radius:6px;margin-top:28px}
+ol.flow{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;counter-reset:s}
+ol.flow li{background:var(--card);border-top:4px solid var(--ac);padding:14px;counter-increment:s}
+ol.flow li::before{content:counter(s);font:800 1.5rem Archivo;color:var(--ac);display:block}
+.stats{display:flex;flex-wrap:wrap;gap:36px}b.n{display:block;font-size:2.3rem;color:var(--ac)}
+.t{overflow-x:auto}table{width:100%;border-collapse:collapse;background:var(--card);min-width:520px}
+th,td{padding:10px 14px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}
+.bar{display:grid;grid-template-columns:140px 1fr 56px;gap:10px;align-items:center;margin:8px 0}
+.bar i{height:18px;background:var(--ac);width:var(--v)}
+pre{background:var(--film);color:#cfe9f4;padding:16px;border-radius:6px;overflow-x:auto}
+footer{padding:36px 0;color:var(--mut)}
+@media(max-width:760px){.hero{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="w">
+<nav aria-label="Secciones"><a href="#metodo">Metodología</a><a href="#resultados">Resultados</a><a href="#uso">Cómo ejecutarlo</a><a href="#limites">Limitaciones</a></nav>
+<div class="hero">
+<div>
+<h1>Modelo basado en redes neuronales convolucionales y transfer learning para la detección de lesiones periapicales en radiografías intraorales digitales de la región Puno</h1>
+<p><strong>Dedy Jhan Carlos Martinel Larico</strong><br><strong>Sonmy Katyxza Chambilla Quispe</strong><br>Ingeniería de Sistemas, Universidad Nacional del Altiplano, Puno</p>
+</div>
+<figure>
+<svg viewBox="0 0 240 300" role="img" aria-label="Ilustración de un diente con una zona oscura en la punta de la raíz">
+<defs><radialGradient id="g"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>
+<rect width="240" height="300" rx="14" fill="#1d3442"/>
+<path d="M62 62C62 25 95 38 120 46C145 38 178 25 178 62C178 100 166 115 162 140C156 185 160 248 146 250C132 250 134 172 120 172C106 172 108 250 94 250C80 248 84 185 78 140C74 115 62 100 62 62Z" fill="#b9cbd4"/>
+<path d="M105 75Q120 90 135 75L132 135Q150 190 147 236Q135 160 120 155Q105 160 93 236Q90 190 108 135Z" fill="#5e7885"/>
+<ellipse cx="94" cy="255" rx="30" ry="26" fill="url(#g)"/>
+<g id="box"><rect x="62" y="228" width="64" height="55" fill="none" stroke="#ff5d5d" stroke-width="3"/><text x="62" y="221" fill="#ff8a8a" font-size="13">Lesión periapical</text></g>
+</svg><br>
+<button id="btn" aria-pressed="true">Ocultar detección</button>
+<figcaption>Ilustración. No es una radiografía ni una predicción del modelo.</figcaption>
+</figure>
+</div></div></header>
+
+<main class="w">
+<div class="note"><strong>Alcance actual:</strong> el prototipo se entrenó y evaluó con radiografías <strong>panorámicas</strong> de un conjunto que coincide en estructura y conteos con el dataset público DENTEX. Todavía no se ha validado con radiografías intraorales ni con datos de Puno. No es un dispositivo médico ni reemplaza al odontólogo.</div>
+
+<section id="metodo"><h2>Metodología</h2>
+<ol class="flow">
+<li><strong>Datos</strong><br>705 radiografías, partición 70/15/15 agrupada por hash (493, 106 y 106).</li>
+<li><strong>CLAHE</strong><br>Realce de contraste, límite 2.0 y bloques 8×8.</li>
+<li><strong>Etapa 1</strong><br>10 capas congeladas, AdamW, lr 0.001.</li>
+<li><strong>Etapa 2</strong><br>Red completa, lr 0.0001, imagen de 1024 px.</li>
+<li><strong>Evaluación</strong><br>Selección en validación, medición en prueba y Grad-CAM.</li>
+</ol></section>
+
+<section id="resultados"><h2>Resultados en prueba (YOLO11s)</h2>
+<div class="stats"><div><b class="n">0.817</b>AUC por imagen</div><div><b class="n">76.5 %</b>Sensibilidad por imagen</div><div><b class="n">78.7 %</b>Especificidad</div><div><b class="n">50.0 %</b>Sensibilidad por lesión</div></div>
+<p class="note">La meta de sensibilidad superior al 85 % aún no se cumple.</p>
+<h3>mAP@50 por clase</h3>
+<div class="bar"><span>Periapical</span><i style="--v:30.2%"></i><span>0.302</span></div>
+<div class="bar"><span>Caries</span><i style="--v:35.6%"></i><span>0.356</span></div>
+<div class="bar"><span>Caries profunda</span><i style="--v:39%"></i><span>0.390</span></div>
+<div class="bar"><span>Impactado</span><i style="--v:89.8%"></i><span>0.898</span></div>
+<h3>Detección por clase</h3>
+<div class="t"><table><tr><th>Clase</th><th>Precisión</th><th>Recall</th><th>F1</th><th>mAP@50-95</th></tr>
+<tr><td>Lesión periapical</td><td>0.429</td><td>0.308</td><td>0.358</td><td>0.202</td></tr>
+<tr><td>Caries</td><td>0.417</td><td>0.330</td><td>0.369</td><td>0.251</td></tr>
+<tr><td>Caries profunda</td><td>0.609</td><td>0.318</td><td>0.417</td><td>0.237</td></tr>
+<tr><td>Diente impactado</td><td>0.784</td><td>0.864</td><td>0.822</td><td>0.568</td></tr></table></div>
+<h3>Lesión periapical, intervalos de confianza</h3>
+<div class="t"><table><tr><th>Métrica</th><th>Valor</th><th>IC 95 %</th></tr>
+<tr><td>Sensibilidad (imagen)</td><td>76.5 %</td><td>53.3 a 95.2</td></tr>
+<tr><td>Especificidad</td><td>78.7 %</td><td>69.3 a 86.9</td></tr>
+<tr><td>Valor predictivo positivo</td><td>40.6 %</td><td>23.3 a 58.6</td></tr>
+<tr><td>Valor predictivo negativo</td><td>94.6 %</td><td>88.6 a 98.8</td></tr>
+<tr><td>AUC</td><td>0.817</td><td>0.675 a 0.927</td></tr>
+<tr><td>Sensibilidad por lesión</td><td>50.0 %</td><td>29.6 a 76.9</td></tr>
+<tr><td>Falsos positivos por imagen</td><td>0.27</td><td>0.17 a 0.40</td></tr></table></div>
+<p>Umbral 0.0603 elegido en validación, IoU ≥ 0.5, IoU medio de aciertos 0.829.</p></section>
+
+<section id="uso"><h2>Cómo ejecutarlo</h2>
+<p>Abre <a href="sistema_yolo_periapical.ipynb">sistema_yolo_periapical.ipynb</a> en Google Colab con GPU T4 y ejecuta las celdas en orden. Para la aplicación local, con los archivos que genera el cuaderno:</p>
+<pre><code>pip install ultralytics streamlit
+streamlit run app.py -- mejor_modelo.pt 1024 0.0603</code></pre></section>
+
+<section id="limites"><h2>Limitaciones y trabajo pendiente</h2>
+<ul><li>Las imágenes son panorámicas y no proceden de una muestra documentada de Puno.</li>
+<li>Sin identificador de paciente, puede haber fuga entre particiones.</li>
+<li>La prueba tiene solo 17 imágenes positivas (26 lesiones).</li>
+<li>Falta recolectar radiografías intraorales con aprobación ética, anotarlas con especialistas y hacer validación externa.</li></ul></section>
+</main>
+<footer><div class="w">Dataset de referencia: Hamamci et al. (2023), <a href="https://github.com/ibrahimethemhamamci/DENTEX">DENTEX</a>, licencia CC BY-NC-SA 4.0.</div></footer>
+<script>
+const b=document.getElementById('btn'),x=document.getElementById('box');
+b.onclick=()=>{const off=x.classList.toggle('off');b.textContent=off?'Mostrar detección':'Ocultar detección';b.setAttribute('aria-pressed',!off)};
+</script>
+</body>
+</html>
